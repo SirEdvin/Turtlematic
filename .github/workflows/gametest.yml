@@ -2,6 +2,8 @@ name: GameTests
 
 on:
   pull_request:
+  push:
+    branches: [multiversion, 'migration/**']
 
 permissions:
   contents: read
@@ -12,12 +14,14 @@ concurrency:
 
 jobs:
   gametest:
-    name: Forge and Fabric GameTests
+    name: Fabric, Forge and NeoForge GameTests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Install Java 17 toolchain
         uses: actions/setup-java@v4
@@ -41,13 +45,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run GameTests
+      - name: Build both versions and run GameTests
         shell: bash
         run: |
-          set +e
-          timeout --foreground 1200s ./gradlew gameTest --no-daemon
-          status=$?
-          exit "$status"
+          timeout --kill-after=30s 1200s xvfb-run -a ./gradlew build gameTest runTurtlematicClientGameTest --no-daemon
 
       - name: Upload GameTest reports
         if: always()
@@ -55,9 +56,8 @@ jobs:
         with:
           name: gametest-reports
           path: |
-            projects/forge/build/test-results/turtlematic-gametest.xml
-            projects/forge/build/test-results/turtlematic-gametest.html
-            projects/fabric/build/test-results/turtlematic-gametest.xml
-            projects/fabric/build/test-results/turtlematic-gametest.html
-          if-no-files-found: warn
+            projects/*/versions/*/build/test-results/turtlematic-*.xml
+            projects/*/versions/*/build/test-results/turtlematic-*.html
+            projects/fabric/versions/*/build/screenshots/
+          if-no-files-found: error
           retention-days: 14

@@ -80,7 +80,9 @@ class AutomataCapturePlugin(
     protected fun saveSomething(data: CompoundTag, type: InteractionMode) {
         automataCore.peripheralOwner.dataStorage.putCompound(STORED_OBJECT_NBT_KEY, data)
         automataCore.peripheralOwner.dataStorage.putString(STORED_OBJECT_TYPE_NBT_KEY, type.toString())
+        //? if <1.21 {
         print("5")
+        //?}
     }
 
     protected val storedData: CompoundTag
@@ -141,7 +143,11 @@ class AutomataCapturePlugin(
                 serializedData.put("state", NbtUtils.writeBlockState(state))
                 val entity = level.getBlockEntity(hit.blockPos)
                 if (entity != null) {
+                    //? if <1.21 {
                     serializedData.put("nbt", entity.saveWithoutMetadata())
+                    //?} else {
+                    /*serializedData.put("nbt", entity.saveWithoutMetadata(PlatformToolkit.get().registries!!))*/
+                    //?}
                 }
                 saveSomething(serializedData, InteractionMode.BLOCK)
                 DropConsumer.configure(level, hit.blockPos, { ItemStack.EMPTY }, range = 4.0)
@@ -183,7 +189,11 @@ class AutomataCapturePlugin(
         level.setBlockAndUpdate(pos, extractedBlock.first)
         val entity = level.getBlockEntity(pos)
         if (entity != null && !extractedBlock.second.isEmpty) {
+            //? if <1.21 {
             entity.load(extractedBlock.second)
+            //?} else {
+            /*entity.loadWithComponents(extractedBlock.second, PlatformToolkit.get().registries!!)*/
+            //?}
         }
         clear()
         return MethodResult.of(true)

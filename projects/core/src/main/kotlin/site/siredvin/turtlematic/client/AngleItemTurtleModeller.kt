@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter selects imports before compilation.
+
 package site.siredvin.turtlematic.client
 
 import com.mojang.blaze3d.vertex.PoseStack
@@ -8,6 +10,9 @@ import dan200.computercraft.api.client.turtle.TurtleUpgradeModeller
 import dan200.computercraft.api.turtle.ITurtleAccess
 import dan200.computercraft.api.turtle.ITurtleUpgrade
 import dan200.computercraft.api.turtle.TurtleSide
+//? if >=1.21 {
+/*import net.minecraft.core.component.DataComponentPatch*/
+//?}
 import site.siredvin.turtlematic.util.DataStorageObjects
 
 // CC 1.121.0 deprecates craftingItem; this modeller still renders the upgrade's base item.
@@ -19,7 +24,11 @@ class AngleItemTurtleModeller<T : ITurtleUpgrade> : TurtleUpgradeModeller<T> {
         const val ANGLE_SHIFT = 45.0f
     }
 
+    //? if <1.21 {
     override fun getModel(upgrade: T, turtle: ITurtleAccess?, side: TurtleSide): TransformedModel {
+        //?} else {
+        /*override fun getModel(upgrade: T, turtle: ITurtleAccess?, side: TurtleSide, data: DataComponentPatch): TransformedModel {*/
+        //?}
         val stack = PoseStack()
         stack.pushPose()
         stack.translate(0.0, 0.5, 0.5)

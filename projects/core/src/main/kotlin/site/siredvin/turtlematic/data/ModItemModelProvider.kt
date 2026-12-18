@@ -12,10 +12,17 @@ import site.siredvin.tweakium.modules.data.turtleUpgrades
 
 object ModItemModelProvider {
 
+    //? if <1.21 {
     val BASE_GEAR = "base"
     val NETHERITE_GEAR = "nether"
     val STARBOUND_GEAR = "starbound"
     val CREATIVE_GEAR = "creative"
+    //?} else {
+    /*const val BASE_GEAR = "base"
+    const val NETHERITE_GEAR = "nether"
+    const val STARBOUND_GEAR = "starbound"
+    const val CREATIVE_GEAR = "creative"*/
+    //?}
 
     fun createAutomataCore(
         generators: ItemModelGenerators,
@@ -26,7 +33,11 @@ object ModItemModelProvider {
         createFlatItem(
             generators,
             item,
+            //? if <1.21 {
             TurtlematicCore.id("item/automata/${fire}_$gear"),
+            //?} else {
+            /*ResourceLocation(TurtlematicCore.MOD_ID, "item/automata/${fire}_$gear"),*/
+            //?}
         )
     }
 
@@ -79,7 +90,11 @@ object ModItemModelProvider {
         createAutomataCore(generators, Items.CREATIVE_SMITHING_AUTOMATA_CORE.get(), CREATIVE_GEAR, "orange")
         createAutomataCore(generators, Items.CREATIVE_MERCANTILE_AUTOMATA_CORE.get(), CREATIVE_GEAR, "brown")
 
+        //? if <1.21 {
         createFlatItem(generators, Items.FORGED_AUTOMATA_CORE.get(), TurtlematicCore.id("item/netherite_gear"))
+        //?} else {
+        /*createFlatItem(generators, Items.FORGED_AUTOMATA_CORE.get(), ResourceLocation(TurtlematicCore.MOD_ID, "item/netherite_gear"))*/
+        //?}
         createFlatItem(generators, Items.FILLED_SOUL_VIAL.get(), ResourceLocation(TurtlematicCore.MOD_ID, "item/soul_vial/full"))
 
         for (i in 1..3) {

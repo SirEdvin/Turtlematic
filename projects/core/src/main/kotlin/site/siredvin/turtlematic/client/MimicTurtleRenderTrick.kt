@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter selects imports before compilation.
+
 package site.siredvin.turtlematic.client
 
 import com.google.common.cache.CacheBuilder
@@ -17,6 +19,9 @@ import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
+//? if >=1.21 {
+/*import site.siredvin.broccolium.modules.platform.PlatformToolkit*/
+//?}
 import site.siredvin.turtlematic.util.DataStorageObjects
 import site.siredvin.tweakium.modules.peripheral.api.IDataStorage
 import java.util.concurrent.TimeUnit
@@ -35,7 +40,11 @@ object MimicTurtleRenderTrick : TurtleRenderTrick {
     fun getBlockEntity(data: Triple<BlockState, BlockPos, CompoundTag>): BlockEntity {
         val block = data.first.block as? EntityBlock ?: return dummyBlockEntity
         val blockEntity = block.newBlockEntity(data.second, data.first) ?: dummyBlockEntity
+        //? if <1.21 {
         blockEntity.load(data.third)
+        //?} else {
+        /*blockEntity.loadWithComponents(data.third, PlatformToolkit.get().registries!!)*/
+        //?}
         return blockEntity
     }
 

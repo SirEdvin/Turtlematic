@@ -57,6 +57,9 @@ class AutomataWarpingPlugin(automataCore: BaseAutomataCorePeripheral) : Automata
             )
         }
         data.put(name, NBTUtil.toNBT(automataCore.peripheralOwner.pos))
+        //? if >=1.21 {
+        /*automataCore.peripheralOwner.dataStorage.putCompound(POINT_DATA_MARK, data)*/
+        //?}
         return MethodResult.of(true)
     }
 
@@ -66,6 +69,9 @@ class AutomataWarpingPlugin(automataCore: BaseAutomataCorePeripheral) : Automata
         val data: CompoundTag = pointData
         if (!data.contains(name)) return MethodResult.of(null, "Cannot find point to delete")
         data.remove(name)
+        //? if >=1.21 {
+        /*automataCore.peripheralOwner.dataStorage.putCompound(POINT_DATA_MARK, data)*/
+        //?}
         return MethodResult.of(true)
     }
 
