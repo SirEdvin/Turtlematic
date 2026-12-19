@@ -28,6 +28,8 @@ subprojectShaking {
 val config = subprojectShaking
 val setupSubproject = subprojectShaking::setupSubproject
 val projectGroup: String by project
+// Stonecutter must initialize each tree before we configure its nodes.
+listOf(":core", ":fabric", ":forge").forEach { evaluationDependsOn(it) }
 subprojects {
     if (projectDir.parentFile.name == "versions") {
         val minecraftVersion = name
@@ -49,14 +51,6 @@ subprojects {
                 dependsOn("stonecutterGenerate")
             }
             tasks.withType<ProcessResources>().configureEach { dependsOn("stonecutterGenerate") }
-            val resources = extensions.getByType<SourceSetContainer>().named("main").get().resources
-            gradle.projectsEvaluated {
-                // Keep generated assets shared, but select only this node's data pack.
-                resources.setSrcDirs(
-                    resources.srcDirs.filterNot { it.parentFile.name == "generated" } +
-                        listOf(file("src/generated/resources"), project.parent!!.file("src/generated/resources")),
-                )
-            }
         }
         if (path.startsWith(":fabric:") || path.startsWith(":forge:")) {
             evaluationDependsOn(":core:$minecraftVersion")
