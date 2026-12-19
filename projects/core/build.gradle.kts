@@ -13,9 +13,11 @@ baseShaking {
     shake()
 }
 
+val is121 = sc.current.parsed >= "1.21"
+
 vanillaShaking {
-    accessWideners.add("src/main/resources/turtlematic-common.accesswidener")
-    accessWideners.add("src/main/resources/turtlematic.accesswidener")
+    accessWideners.add(file("src/main/resources/turtlematic-common.accesswidener").absolutePath)
+    accessWideners.add(file("src/main/resources/turtlematic.accesswidener").absolutePath)
     shake()
 }
 
@@ -26,33 +28,29 @@ val testMod = sourceSets.create("testMod") {
     runtimeClasspath += sourceSets.main.get().output
 }
 
-val testiariumTestModArtifact = configurations.detachedConfiguration(
-    dependencies.create("site.siredvin:testiarium-core-1.20.1:2.1.0:test-mod@jar"),
+val testiariumTestModArtifacts = configurations.detachedConfiguration(
+    dependencies.create("site.siredvin:testiarium-core-$minecraftVersion:${libs.versions.testiarium.get()}:test-mod@jar"),
+    dependencies.create("site.siredvin:testiarium-core-$minecraftVersion:${libs.versions.testiarium.get()}:cct-test-mod@jar"),
 ).apply {
     isTransitive = false
 }
-
-val testiariumCctTestModArtifact = configurations.detachedConfiguration(
-    dependencies.create("site.siredvin:testiarium-core-1.20.1:2.1.0:cct-test-mod@jar"),
-).apply {
-    isTransitive = false
-}
-
-repositories {
-    mavenLocal()
-}
-
 dependencies {
-    implementation(libs.bundles.cccommon)
-    api(libs.bundles.apicommon)
+    if (is121) implementation(libs121.bundles.kotlin)
+    implementation(if (is121) libs121.bundles.cccommon else libs.bundles.cccommon)
+    api(if (is121) libs121.bundles.apicommon else libs.bundles.apicommon)
     compileOnly(libs.mixin)
-    add(testMod.implementationConfigurationName, libs.testiarium.core)
-    add(testMod.implementationConfigurationName, files(testiariumTestModArtifact))
-    add(testMod.implementationConfigurationName, files(testiariumCctTestModArtifact))
+    add(testMod.implementationConfigurationName, if (is121) libs121.testiarium.core else libs.testiarium.core)
+    add(testMod.implementationConfigurationName, files(testiariumTestModArtifacts))
 }
 
 tasks.named<ProcessResources>(testMod.processResourcesTaskName) {
-    from(provider { zipTree(testiariumTestModArtifact.singleFile) }) {
+    from(provider { zipTree(testiariumTestModArtifacts.files.single { !it.name.contains("cct-test-mod") }) }) {
         include("gameteststructures/empty.snbt")
+    }
+}
+
+if (is121) {
+    publishingShaking {
+        shake()
     }
 }

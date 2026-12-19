@@ -1,10 +1,20 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter selects imports before compilation.
+
 package site.siredvin.turtlematic
 
+//? if <1.21 {
 import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry
+//?} else {
+/*import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry*/
+//?}
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
+//? if <1.21 {
 import net.minecraftforge.fml.config.ModConfig
+//?} else {
+/*import net.neoforged.fml.config.ModConfig*/
+//?}
 import site.siredvin.broccolium.FabricBroccolium
 import site.siredvin.turtlematic.common.configuration.ConfigHolder
 import site.siredvin.turtlematic.fabric.FabricModInnerPlatform
@@ -25,7 +35,11 @@ object FabricTurtlematic : ModInitializer {
         TurtlematicCommonHooks.commonSetup()
         // Load all integrations
         // Pretty important to setup configuration after integration loading!
+        //? if <1.21 {
         ForgeConfigRegistry.INSTANCE.register(TurtlematicCore.MOD_ID, ModConfig.Type.COMMON, ConfigHolder.commonConfigSpec)
+        //?} else {
+        /*NeoForgeConfigRegistry.INSTANCE.register(TurtlematicCore.MOD_ID, ModConfig.Type.COMMON, ConfigHolder.commonConfigSpec)*/
+        //?}
         registerHooks()
     }
 

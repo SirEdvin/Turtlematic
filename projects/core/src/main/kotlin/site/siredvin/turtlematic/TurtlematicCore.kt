@@ -20,9 +20,17 @@ object TurtlematicCore {
 
     fun configureCreativeTab(builder: CreativeModeTab.Builder): CreativeModeTab.Builder = builder.icon { Items.AUTOMATA_CORE.get().defaultInstance }
         .title(ModText.CREATIVE_TAB.text)
+        //? if <1.21 {
         .displayItems { _, output ->
+            //?} else {
+            /*.displayItems { params, output ->*/
+            //?}
             ModPlatform.holder.items.forEach { output.accept(it.get()) }
+            //? if <1.21 {
             TurtlematicCommonHooks.registerTurtlesInCreativeTab(output)
+            //?} else {
+            /*TurtlematicCommonHooks.registerTurtlesInCreativeTab(params.holders(), output)*/
+            //?}
         }
 
     fun configure(platform: InnerComputerBasePlatform, ingredients: ModRecipeIngredients) {
